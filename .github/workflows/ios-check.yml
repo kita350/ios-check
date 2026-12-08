@@ -55,7 +55,10 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
           open -a Simulator --args -CurrentDeviceUDID "$UDID"
           sleep 8
-          idb connect "$UDID" || true
+          # companion для симулятора: держим запущенным в фоне, idb подключается к нему по порту
+          nohup idb_companion --udid "$UDID" --grpc-port 10882 > companion.log 2>&1 &
+          sleep 5
+          idb connect localhost 10882 || cat companion.log
 
       - name: Open page, scroll, record
         env:
