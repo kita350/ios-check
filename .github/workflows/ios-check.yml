@@ -15,7 +15,7 @@ on:
         description: "Модель iPhone в симуляторе"
         default: "iPhone 16"
       swipes:
-        description: "Сколько раз пролистать вниз"
+        description: "Сколько шагов прокрутки вниз (по 0,6 экрана)"
         default: "10"
       wait:
         description: "Секунд ждать после загрузки (прелоадер)"
@@ -30,9 +30,6 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-
-      - name: Install cliclick (mouse drag = touch in Simulator)
-        run: brew install cliclick >/dev/null
 
       - name: Boot simulator
         env:
