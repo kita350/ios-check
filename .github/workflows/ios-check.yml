@@ -34,6 +34,7 @@ jobs:
       - name: Install idb (touch input for simulator)
         run: |
           brew tap facebook/fb >/dev/null
+          brew trust facebook/fb || true
           brew install idb-companion >/dev/null
           python3 -m pip install --break-system-packages --quiet fb-idb
 
