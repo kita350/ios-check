@@ -31,19 +31,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select newest Xcode
-        run: |
-          ls -d /Applications/Xcode*.app
-          XC=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
-          sudo xcode-select -s "$XC"
-          xcodebuild -version
-
-      - name: Install idb (touch input for simulator)
-        run: |
-          brew tap facebook/fb >/dev/null
-          brew trust facebook/fb || true
-          brew install idb-companion >/dev/null
-          python3 -m pip install --break-system-packages --quiet fb-idb
+      - name: Install cliclick (mouse drag = touch in Simulator)
+        run: brew install cliclick >/dev/null
 
       - name: Boot simulator
         env:
@@ -54,11 +43,7 @@ jobs:
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           open -a Simulator --args -CurrentDeviceUDID "$UDID"
-          sleep 8
-          # companion для симулятора: держим запущенным в фоне, idb подключается к нему по порту
-          nohup idb_companion --udid "$UDID" --grpc-port 10882 > companion.log 2>&1 &
-          sleep 5
-          idb connect localhost 10882 || cat companion.log
+          sleep 10
 
       - name: Open page, scroll, record
         env:
