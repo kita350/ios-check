@@ -39,7 +39,7 @@ permissions:
 jobs:
   check:
     runs-on: macos-15
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -55,6 +55,7 @@ jobs:
           sleep 10
 
       - name: Open page, scroll, record
+        timeout-minutes: 25
         env:
           URL: ${{ inputs.url }}
           SWIPES: ${{ inputs.swipes }}
