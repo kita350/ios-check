@@ -20,6 +20,18 @@ on:
       wait:
         description: "Секунд ждать после загрузки (прелоадер)"
         default: "6"
+      mode:
+        description: "touch = настоящие касания (XCUITest), js = прокрутка скриптом"
+        default: "touch"
+      px:
+        description: "touch: пикселей за один свайп"
+        default: "60"
+      speed:
+        description: "touch: скорость пальца, pt/s"
+        default: "120"
+      pause:
+        description: "touch: пауза после свайпа, сек"
+        default: "0.6"
 
 permissions:
   contents: read
@@ -46,10 +58,15 @@ jobs:
         env:
           URL: ${{ inputs.url }}
           SWIPES: ${{ inputs.swipes }}
+          STEPS: ${{ inputs.swipes }}
           WAIT: ${{ inputs.wait }}
+          PX: ${{ inputs.px }}
+          SPEED: ${{ inputs.speed }}
+          PAUSE: ${{ inputs.pause }}
         run: |
           mkdir -p out
-          bash scripts/run_check.sh 2>&1 | tee out/log.txt
+          if [ "${{ inputs.mode }}" = "js" ]; then S=scripts/run_check.sh; else S=scripts/run_touch.sh; fi
+          bash "$S" 2>&1 | tee out/log.txt
 
       - uses: actions/upload-artifact@v4
         if: always()

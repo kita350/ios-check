@@ -1,16 +1,22 @@
 ﻿# Запуск проверки в Safari iPhone из любого чата Claude:
 #   & C:\Projects\ios-check\run.ps1 -Url https://vard.skiyar-templates.workers.dev -Out C:\path\ios-check-out
 # Ждёт окончания (~5-8 мин) и скачивает video.mp4 + кадры в -Out.
+#   -Mode touch (по умолчанию) — настоящие касания XCUITest: -Swipes 40 -Px 60 -Speed 120 -Pause 0.6 (медленный свайп без инерции)
+#   -Mode js — прокрутка скриптом через safaridriver (быстрее, без касаний)
 param(
   [Parameter(Mandatory)][string]$Url,
   [string]$Out = (Join-Path $env:TEMP "ios-check-$(Get-Date -Format yyyyMMdd-HHmmss)"),
   [string]$Device = "iPhone 16",
   [int]$Swipes = 10,
-  [int]$Wait = 6
+  [int]$Wait = 6,
+  [ValidateSet("touch","js")][string]$Mode = "touch",
+  [int]$Px = 60,
+  [int]$Speed = 120,
+  [double]$Pause = 0.6
 )
 $repo = "kita350/ios-check"
 $before = (gh run list -R $repo -w ios-check.yml -L 1 --json databaseId -q ".[0].databaseId") 2>$null
-gh workflow run ios-check.yml -R $repo -f url=$Url -f device=$Device -f swipes=$Swipes -f wait=$Wait | Out-Null
+gh workflow run ios-check.yml -R $repo -f url=$Url -f device=$Device -f swipes=$Swipes -f wait=$Wait -f mode=$Mode -f px=$Px -f speed=$Speed -f pause=$Pause | Out-Null
 $id = $null
 for ($i = 0; $i -lt 30 -and -not $id; $i++) {
   Start-Sleep 4
