@@ -1,0 +1,66 @@
+name: ios-check
+
+# Проверка сайта в настоящем Mobile Safari (симулятор iPhone на macOS-раннере GitHub).
+# Запуск: gh workflow run ios-check.yml -R kita350/ios-check -f url=https://...
+# Результат: артефакт ios-check (video.mp4, кадры shot-*.png, log.txt).
+# Секретов и данных клиентов здесь нет и быть не должно: репозиторий публичный.
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Адрес страницы (уже выложенной)"
+        required: true
+      device:
+        description: "Модель iPhone в симуляторе"
+        default: "iPhone 16"
+      swipes:
+        description: "Сколько раз пролистать вниз"
+        default: "10"
+      wait:
+        description: "Секунд ждать после загрузки (прелоадер)"
+        default: "6"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install idb (touch input for simulator)
+        run: |
+          brew tap facebook/fb >/dev/null
+          brew install idb-companion >/dev/null
+          python3 -m pip install --break-system-packages --quiet fb-idb
+
+      - name: Boot simulator
+        env:
+          DEVICE: ${{ inputs.device }}
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 scripts/pick_device.py "$DEVICE")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          open -a Simulator --args -CurrentDeviceUDID "$UDID"
+          sleep 8
+          idb connect "$UDID" || true
+
+      - name: Open page, scroll, record
+        env:
+          URL: ${{ inputs.url }}
+          SWIPES: ${{ inputs.swipes }}
+          WAIT: ${{ inputs.wait }}
+        run: |
+          mkdir -p out
+          bash scripts/run_check.sh 2>&1 | tee out/log.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-check
+          path: out/
+          retention-days: 7
