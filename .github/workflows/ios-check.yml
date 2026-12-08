@@ -20,6 +20,9 @@ on:
       wait:
         description: "Секунд ждать после загрузки (прелоадер)"
         default: "6"
+      runner:
+        description: "Мак GitHub: macos-15 (Apple) или macos-15-intel (запасной)"
+        default: "macos-15"
       mode:
         description: "touch = настоящие касания (XCUITest), js = прокрутка скриптом"
         default: "touch"
@@ -38,7 +41,7 @@ permissions:
 
 jobs:
   check:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
